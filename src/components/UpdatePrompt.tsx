@@ -30,7 +30,7 @@ export function UpdatePrompt() {
 
   if (!needRefresh) return null;
   return (
-    <div className="border-b-2 border-ink bg-amber-300 px-4 py-3 text-ink">
+    <div className="border-b-2 border-ink bg-highlight px-4 py-3 text-ink">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
         <p className="font-semibold">Hay una nueva versión. Guarda la entrevista en curso antes de actualizar.</p>
         <div className="flex gap-2">

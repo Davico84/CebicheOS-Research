@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Save, Trash2, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Save, Trash2, AlertTriangle, Check } from 'lucide-react';
 import { Button, Card, PageTitle } from '../components/ui';
 import { ChoiceField, MultiChoiceField, NumberField, TextAreaField, TextField, YesNoField } from '../components/fields';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -42,6 +42,21 @@ const STEPS = [
   'D. Tecnología',
   'E. Comercial',
 ] as const;
+
+/** Campos de cada sección: para mostrar el avance y llevar al usuario a la sección con errores. */
+const STEP_FIELDS: (keyof SurveyFormValues)[][] = [
+  ['restaurantName', 'intervieweeName', 'intervieweeRole', 'location', 'tableCount', 'waiterCount'],
+  ['orderManagementMethod', 'usualTables', 'lunchWaiters', 'kitchenCommunication', 'additionalOrders'],
+  ['problems', 'problemDescription', 'lastIncident', 'currentSolution'],
+  ['usesYape', 'usesPlin', 'verificationMethod', 'tableIdentification', 'fraudExperience'],
+  ['androidUsage', 'wifi', 'mobileData', 'internetReliability', 'appAdoption'],
+  ['wantsToTry', 'interestLevel', 'willingnessToPay', 'expectedMonthlyPrice', 'observations'],
+];
+
+const isAnswered = (v: SurveyFormValues[keyof SurveyFormValues]) =>
+  Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v !== undefined;
+
+const stepOfField = (field: string) => Math.max(0, STEP_FIELDS.findIndex((f) => f.includes(field as keyof SurveyFormValues)));
 
 type LoadState =
   | { status: 'loading' }
@@ -116,9 +131,7 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
     const errs = validateForm(values);
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
-      const first = Object.keys(errs)[0];
-      const stepOf: Record<string, number> = { usualTables: 1, lunchWaiters: 1, expectedMonthlyPrice: 5 };
-      goTo(first ? (stepOf[first] ?? 0) : 0);
+      goTo(Math.min(...Object.keys(errs).map(stepOfField)));
       toast('Revisa los campos marcados en rojo', 'error');
       return;
     }
@@ -155,6 +168,13 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
   }
 
   const isLast = step === STEPS.length - 1;
+  const progress = STEP_FIELDS.map((fields) => ({
+    answered: fields.filter((f) => isAnswered(values[f])).length,
+    total: fields.length,
+    hasError: fields.some((f) => errors[f]),
+  }));
+  const answeredTotal = progress.reduce((n, p) => n + p.answered, 0);
+  const fieldsTotal = progress.reduce((n, p) => n + p.total, 0);
 
   return (
     <form
@@ -177,37 +197,64 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
       </PageTitle>
 
       {load.draftSavedAt && (
-        <p className="mb-4 flex items-start gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-3 font-medium">
-          <AlertTriangle aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-700" />
+        <p className="mb-4 flex items-start gap-2 rounded-xl border-2 border-warning bg-warning-soft p-3 font-medium">
+          <AlertTriangle aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
           Se recuperó un borrador sin guardar del {formatDateTime(load.draftSavedAt)}.
         </p>
       )}
 
       <nav ref={stepsNav} aria-label="Secciones del formulario" className="-mx-4 mb-4 overflow-x-auto px-4">
         <ol className="flex gap-2">
-          {STEPS.map((label, i) => (
-            <li key={label}>
-              <button
-                type="button"
-                onClick={() => goTo(i)}
-                aria-current={i === step ? 'step' : undefined}
-                className={`min-h-11 whitespace-nowrap rounded-full border-2 px-4 text-sm font-semibold
-                  ${i === step ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white text-ink'}`}
-              >
-                {label}
-              </button>
-            </li>
-          ))}
+          {STEPS.map((label, i) => {
+            const p = progress[i]!;
+            const current = i === step;
+            const complete = p.answered === p.total;
+            return (
+              <li key={label}>
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-current={current ? 'step' : undefined}
+                  aria-label={`${label}: ${p.answered} de ${p.total} respondidas${p.hasError ? ', con errores' : ''}`}
+                  className={`flex min-h-12 items-center gap-2 rounded-full border-2 pr-2 pl-4 text-sm font-semibold whitespace-nowrap
+                    transition-colors duration-150 motion-reduce:transition-none
+                    ${p.hasError ? 'border-danger' : current ? 'border-brand-700' : 'border-line'}
+                    ${current ? 'bg-brand-700 text-white' : 'bg-white text-ink hover:bg-brand-50'}`}
+                >
+                  {label}
+                  <span
+                    aria-hidden
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums
+                      ${p.hasError ? 'bg-danger text-white' : complete ? 'bg-success text-white' : current ? 'bg-white text-brand-700' : 'bg-surface text-ink'}`}
+                  >
+                    {p.hasError ? <AlertTriangle className="size-4" /> : complete ? <Check className="size-4" strokeWidth={3} /> : `${p.answered}/${p.total}`}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </nav>
 
       <Card className="flex flex-col gap-6">
-        <h2 className="text-xl font-bold">
-          {step === 0 ? 'Datos del establecimiento' : STEPS[step]}
-          <span className="ml-2 text-base font-normal text-muted">
-            ({step + 1} de {STEPS.length})
-          </span>
-        </h2>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="text-xl font-bold">{step === 0 ? 'Datos del establecimiento' : STEPS[step]}</h2>
+            <p className="text-sm text-muted">
+              Sección {step + 1} de {STEPS.length} · {answeredTotal} de {fieldsTotal} preguntas respondidas
+            </p>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Preguntas respondidas"
+            aria-valuemin={0}
+            aria-valuemax={fieldsTotal}
+            aria-valuenow={answeredTotal}
+            className="h-2 overflow-hidden rounded-full bg-surface"
+          >
+            <div className="h-full rounded-full bg-brand-700" style={{ width: `${(answeredTotal / fieldsTotal) * 100}%` }} />
+          </div>
+        </div>
 
         {step === 0 && (
           <>
@@ -218,6 +265,11 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               onChange={set('restaurantName')}
               error={errors.restaurantName}
               autoFocus={!surveyId}
+              onBlur={() =>
+                dirty &&
+                !values.restaurantName.trim() &&
+                setErrors((e) => ({ ...e, restaurantName: 'Ingresa el nombre del restaurante.' }))
+              }
             />
             <TextField label="Nombre del entrevistado" value={values.intervieweeName} onChange={set('intervieweeName')} />
             <ChoiceField
@@ -340,7 +392,7 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
         )}
       </Card>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 mt-4 border-t-2 border-line/60 bg-white/95 px-4 py-3">
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 mt-4 border-t-2 border-line-soft bg-surface/95 px-4 py-3 sm:-mx-6 sm:px-6">
         <div className="grid grid-cols-[1fr_1.4fr_1fr] gap-2">
           <Button variant="secondary" icon={ArrowLeft} disabled={step === 0} onClick={() => goTo(step - 1)}>
             <span className="max-sm:sr-only">Anterior</span>

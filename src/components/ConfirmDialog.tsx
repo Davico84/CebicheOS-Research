@@ -44,7 +44,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, danger, bus
           </Button>
           <Button
             variant={danger ? 'danger' : 'primary'}
-            className={danger ? '!bg-red-800 !text-white' : ''}
+            className={danger ? '!bg-danger !text-white' : ''}
             onClick={onConfirm}
             disabled={busy}
             autoFocus

@@ -25,7 +25,7 @@ type Value = string | number | undefined;
 function Row({ label, value }: { label: string; value: Value | ReactNode }) {
   const empty = value === undefined || value === '';
   return (
-    <div className="grid gap-0.5 border-b border-line/40 py-2.5 last:border-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
+    <div className="grid gap-0.5 border-b border-line-soft py-2.5 last:border-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
       <dt className="font-semibold text-muted">{label}</dt>
       <dd className={`whitespace-pre-wrap ${empty ? 'text-muted/80 italic' : 'text-ink'}`}>{empty ? 'Sin respuesta' : value}</dd>
     </div>

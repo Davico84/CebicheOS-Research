@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { ChevronRight, ClipboardList, PlusCircle, Search, X } from 'lucide-react';
 import { Button, EmptyState, LinkButton, PageTitle } from '../components/ui';
 import { InterestBadge, PayBadge } from '../components/Badges';
@@ -15,10 +15,12 @@ export function SurveyList() {
   const [interest, setInterest] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  // La lista se filtra con el valor diferido: escribir en la búsqueda nunca se traba.
+  const deferredQuery = useDeferredValue(query);
 
   const filtered = useMemo(() => {
     if (!surveys) return [];
-    const q = normalizeText(query);
+    const q = normalizeText(deferredQuery);
     return surveys.filter((s) => {
       if (q && !normalizeText(s.restaurantName).includes(q)) return false;
       if (interest === 'sin' ? s.commercial.interestLevel : interest && s.commercial.interestLevel !== interest) return false;
@@ -27,7 +29,7 @@ export function SurveyList() {
       if (to && day > to) return false;
       return true;
     });
-  }, [surveys, query, interest, from, to]);
+  }, [surveys, deferredQuery, interest, from, to]);
 
   if (!surveys) return <p className="text-lg">Cargando…</p>;
 
@@ -100,7 +102,7 @@ export function SurveyList() {
                 <li key={s.id}>
                   <a
                     href={`#${paths.detail(s.id)}`}
-                    className="flex items-center gap-3 rounded-2xl border-2 border-line/60 bg-white p-4 text-ink no-underline active:bg-brand-50"
+                    className="flex items-center gap-3 rounded-2xl border-2 border-line-soft bg-white p-4 text-ink no-underline transition-colors duration-150 hover:border-brand-700 active:bg-brand-50 motion-reduce:transition-none"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-lg font-bold">{s.restaurantName}</p>

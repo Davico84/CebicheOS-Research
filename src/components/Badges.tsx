@@ -1,8 +1,8 @@
 import { INTEREST_OPTIONS, WILLINGNESS_OPTIONS, labelOf } from '../utils/options';
 
 const interestStyle: Record<string, string> = {
-  alto: 'bg-green-800 text-white border-green-800',
-  medio: 'bg-amber-300 text-ink border-amber-600',
+  alto: 'bg-success text-white border-success',
+  medio: 'bg-highlight text-ink border-warning',
   bajo: 'bg-white text-ink border-line',
   ninguno: 'bg-white text-muted border-line',
 };

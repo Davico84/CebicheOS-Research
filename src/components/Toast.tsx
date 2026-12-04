@@ -36,7 +36,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setToast(null)}
             className={`pointer-events-auto flex max-w-xl items-center gap-3 rounded-xl border-2 px-5 py-4 text-left text-lg font-semibold shadow-lg
-              ${toast.kind === 'success' ? 'border-green-900 bg-green-800 text-white' : 'border-red-900 bg-red-800 text-white'}`}
+              ${toast.kind === 'success' ? 'border-success bg-success text-white' : 'border-danger bg-danger text-white'}`}
           >
             {toast.kind === 'success' ? (
               <CheckCircle2 aria-hidden className="size-7 shrink-0" />

@@ -17,8 +17,8 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   return (
     <div className="flex min-h-dvh flex-col">
       <UpdatePrompt />
-      <header className="bg-brand-700 text-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+      <header className="bg-brand-700 pt-[env(safe-area-inset-top)] text-white">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href={`#${paths.dashboard}`} className="text-lg font-bold whitespace-nowrap no-underline sm:text-xl">
             CebicheOS <span className="font-normal">Research</span>
           </a>
@@ -30,7 +30,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-32">{children}</main>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-32 sm:px-6 sm:pt-6">{children}</main>
 
       <nav
         aria-label="Principal"
@@ -45,7 +45,8 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
                   href={`#${href}`}
                   aria-current={active ? 'page' : undefined}
                   className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-sm font-semibold no-underline
-                    ${active ? 'bg-brand-700 text-white' : 'text-ink active:bg-brand-50'}`}
+                    transition-colors duration-150 motion-reduce:transition-none
+                    ${active ? 'bg-brand-700 text-white' : 'text-ink hover:bg-brand-50 active:bg-brand-100'}`}
                 >
                   <Icon aria-hidden className="size-6" strokeWidth={2.25} />
                   {label}

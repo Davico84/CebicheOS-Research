@@ -118,7 +118,7 @@ export function Backup() {
         <p className="-mt-2 text-sm text-muted">
           El respaldo JSON contiene todo y sirve para recuperar los datos. Guárdalo fuera de la tablet (correo, Drive, USB).
         </p>
-        <hr className="border-line/60" />
+        <hr className="border-line-soft" />
         <ChoiceField
           label="Separador del CSV"
           hint="Si Excel muestra todo en una sola columna, exporta con el otro separador."
@@ -160,7 +160,7 @@ export function Backup() {
                 Ya existen en esta tablet (mismo identificador): <strong>{analysis.existingIds.size}</strong>
               </li>
               {analysis.invalid.length > 0 && (
-                <li className="font-semibold text-red-800">Registros inválidos (se omitirán): {analysis.invalid.length}</li>
+                <li className="font-semibold text-danger">Registros inválidos (se omitirán): {analysis.invalid.length}</li>
               )}
             </ul>
             {analysis.invalid.length > 0 && (
@@ -210,7 +210,7 @@ export function Backup() {
           <>
             <p>
               Persistente:{' '}
-              <strong className={storage.persisted ? 'text-green-800' : 'text-red-800'}>
+              <strong className={storage.persisted ? 'text-success' : 'text-danger'}>
                 {storage.persisted ? 'Sí, el navegador no borrará los datos automáticamente' : 'No concedido'}
               </strong>
             </p>

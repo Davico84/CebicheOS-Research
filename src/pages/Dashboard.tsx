@@ -9,7 +9,7 @@ import { formatDateTime } from '../utils/format';
 
 function Stat({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
-    <div className="flex flex-col rounded-2xl border-2 border-line/60 p-4">
+    <div className="flex flex-col rounded-2xl border-2 border-line-soft bg-white p-4">
       <p className="min-h-[3em] leading-snug font-semibold text-muted">{label}</p>
       <p className="mt-1 text-4xl font-bold tabular-nums text-ink">{value}</p>
       {note && <p className="mt-1 text-sm text-muted">{note}</p>}
@@ -25,8 +25,27 @@ export function Dashboard() {
 
   const lastBackup = getLastBackup();
   const lastSurveyAt = surveys[0]?.updatedAt;
-  const needsBackup = surveys.length > 0 && (!lastBackup || (lastSurveyAt !== undefined && lastSurveyAt > lastBackup));
+  const needsBackup = (!lastBackup || (lastSurveyAt !== undefined && lastSurveyAt > lastBackup));
   const maxProblem = stats.topProblems[0]?.count ?? 1;
+
+  if (surveys.length === 0) {
+    return (
+      <div className="flex flex-col gap-5">
+        <LinkButton href={paths.new} icon={PlusCircle} large block>
+          Nueva entrevista
+        </LinkButton>
+        <EmptyState icon={ClipboardList} title="Todavía no hay entrevistas">
+          <p className="max-w-md text-muted">
+            Las entrevistas se guardan en esta tablet y funcionan sin internet. Aquí verás los indicadores en cuanto
+            registres la primera.
+          </p>
+          <a href={`#${paths.backup}`} className="inline-flex min-h-12 items-center font-semibold text-brand-700 underline">
+            ¿Tienes un respaldo? Importarlo
+          </a>
+        </EmptyState>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -37,9 +56,9 @@ export function Dashboard() {
       {needsBackup && (
         <a
           href={`#${paths.backup}`}
-          className="flex items-start gap-3 rounded-xl border-2 border-amber-600 bg-amber-50 p-3 font-medium text-ink no-underline"
+          className="flex items-start gap-3 rounded-xl border-2 border-warning bg-warning-soft p-3 font-medium text-ink no-underline"
         >
-          <AlertTriangle aria-hidden className="mt-0.5 size-6 shrink-0 text-amber-700" />
+          <AlertTriangle aria-hidden className="mt-0.5 size-6 shrink-0 text-warning" />
           <span>
             Hay entrevistas sin respaldar.{' '}
             {lastBackup ? `Último respaldo: ${formatDateTime(lastBackup)}. ` : ''}
@@ -82,15 +101,9 @@ export function Dashboard() {
         )}
       </Card>
 
-      {surveys.length === 0 ? (
-        <EmptyState icon={ClipboardList} title="Todavía no hay entrevistas">
-          <p className="text-muted">Las entrevistas se guardan en esta tablet y funcionan sin internet.</p>
-        </EmptyState>
-      ) : (
-        <LinkButton href={paths.list} variant="secondary" icon={ClipboardList} block>
-          Ver historial ({surveys.length})
-        </LinkButton>
-      )}
+      <LinkButton href={paths.list} variant="secondary" icon={ClipboardList} block>
+        Ver historial ({surveys.length})
+      </LinkButton>
     </div>
   );
 }

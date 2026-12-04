@@ -20,7 +20,7 @@ export function Field({ label, hint, error, required, children }: FieldProps) {
     <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="font-semibold text-ink">
         {label}
-        {required && <span className="text-red-800"> *</span>}
+        {required && <span className="text-danger"> *</span>}
       </label>
       {hint && (
         <p id={hintId} className="text-sm text-muted">
@@ -29,7 +29,7 @@ export function Field({ label, hint, error, required, children }: FieldProps) {
       )}
       {children({ inputId, describedBy })}
       {error && (
-        <p id={errorId} role="alert" className="font-semibold text-red-800">
+        <p id={errorId} role="alert" className="font-semibold text-danger">
           {error}
         </p>
       )}
@@ -39,7 +39,7 @@ export function Field({ label, hint, error, required, children }: FieldProps) {
 
 const inputClass = (error?: string) =>
   `w-full rounded-xl border-2 bg-white px-4 py-3 text-lg text-ink placeholder:text-muted/70
-   ${error ? 'border-red-800' : 'border-line focus:border-brand-700'}`;
+   ${error ? 'border-danger bg-danger-soft' : 'border-line focus:border-brand-700'}`;
 
 interface TextProps {
   label: string;
@@ -50,9 +50,10 @@ interface TextProps {
   required?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
+  onBlur?: () => void;
 }
 
-export function TextField({ label, value, onChange, hint, error, required, placeholder, autoFocus }: TextProps) {
+export function TextField({ label, value, onChange, hint, error, required, placeholder, autoFocus, onBlur }: TextProps) {
   return (
     <Field label={label} hint={hint} error={error} required={required}>
       {({ inputId, describedBy }) => (
@@ -65,6 +66,7 @@ export function TextField({ label, value, onChange, hint, error, required, place
           aria-invalid={!!error}
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
           className={inputClass(error)}
         />
       )}
@@ -123,7 +125,8 @@ export function NumberField({
 
 const chipClass = (selected: boolean) =>
   `flex min-h-12 items-center gap-2 rounded-xl border-2 px-4 py-2 text-left font-medium
-   ${selected ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white text-ink active:bg-brand-50'}`;
+   transition-colors duration-150 motion-reduce:transition-none
+   ${selected ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white text-ink hover:bg-brand-50 active:bg-brand-100'}`;
 
 interface GroupProps {
   label: string;
