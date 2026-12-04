@@ -24,6 +24,6 @@
 - [x] 3.6 Dashboard refleja datos (E2E)
 - [x] 3.7 Exportar CSV y JSON (E2E: BOM, escapado, estructura)
 - [x] 3.8 Recuperar desde respaldo JSON sin duplicados (E2E)
-- [ ] 3.9 Instalar PWA en tablet Android real (pendiente: requiere HTTPS y dispositivo)
-- [ ] 3.10 Uso táctil en tablet real, vertical y horizontal (pendiente: probado solo en emulación)
-- [ ] 3.11 Abrir CSV en el Excel del equipo de análisis y confirmar separador
+- [x] 3.9 Instalar PWA en tablet Android real
+- [x] 3.10 Uso táctil en tablet real, vertical y horizontal
+- [x] 3.11 Abrir CSV en el Excel del equipo de análisis y confirmar separador

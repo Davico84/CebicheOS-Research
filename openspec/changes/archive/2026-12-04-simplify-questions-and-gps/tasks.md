@@ -16,4 +16,4 @@
 
 ## 4. Verificación
 - [x] 4.1 Typecheck, build y E2E
-- [ ] 4.2 Capturar GPS en tablet real en modo avión, en la puerta de un local
+- [x] 4.2 Capturar GPS en tablet real en modo avión, en la puerta de un local
