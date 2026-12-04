@@ -12,6 +12,7 @@ Cambios activos:
 - `simplify-questions-and-gps`: pendiente prueba de GPS en tablet real en modo avión (4.2).
 - `add-pain-frequency`: implementado; listo para archivar.
 - `improve-form-section-tabs`: implementado; listo para archivar.
+- `add-github-pages-deploy`: workflow listo; pendiente activar Pages e instalar en tablet (1.3, 1.4).
 
 Con la CLI (opcional, no es dependencia del proyecto):
 
