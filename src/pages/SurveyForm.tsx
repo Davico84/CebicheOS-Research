@@ -1,9 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Save, Trash2, AlertTriangle, Check } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  ChefHat,
+  Handshake,
+  Save,
+  Smartphone,
+  Store,
+  Trash2,
+  TriangleAlert,
+  Wallet,
+} from 'lucide-react';
 import { Button, Card, PageTitle } from '../components/ui';
 import { ChoiceField, MultiChoiceField, NumberField, TextAreaField, TextField, YesNoField } from '../components/fields';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { GeoField } from '../components/GeoField';
+import { SectionTabs } from '../components/SectionTabs';
 import { useToast } from '../components/Toast';
 import { useDraftAutosave } from '../hooks/useDraftAutosave';
 import { navigate, paths } from '../hooks/useHashRoute';
@@ -26,6 +39,10 @@ import {
 import {
   ADDITIONAL_ORDER_OPTIONS,
   APP_ADOPTION_OPTIONS,
+  CURRENT_SOLUTION_OPTIONS,
+  FREQUENCY_OPTIONS,
+  NOTHING_DONE,
+  VERIFICATION_TIMING_OPTIONS,
   INTEREST_OPTIONS,
   INTERNET_RELIABILITY_OPTIONS,
   KITCHEN_COMM_OPTIONS,
@@ -41,20 +58,36 @@ import {
 import { formatDateTime } from '../utils/format';
 
 const STEPS = [
-  'Establecimiento',
-  'A. Operación',
-  'B. Problemas',
-  'C. Cobros',
-  'D. Tecnología',
-  'E. Comercial',
+  { short: 'Local', title: 'Datos del establecimiento', icon: Store },
+  { short: 'Operación', title: 'A. Operación diaria', icon: ChefHat },
+  { short: 'Problemas', title: 'B. Problemas y pérdidas', icon: TriangleAlert },
+  { short: 'Cobros', title: 'C. Cobros', icon: Wallet },
+  { short: 'Tecnología', title: 'D. Tecnología', icon: Smartphone },
+  { short: 'Comercial', title: 'E. Validación comercial', icon: Handshake },
 ] as const;
 
 /** Campos de cada sección: para mostrar el avance y llevar al usuario a la sección con errores. */
 const STEP_FIELDS: (keyof SurveyFormValues)[][] = [
   ['restaurantName', 'intervieweeName', 'intervieweeRole', 'location', 'tableCount', 'waiterCount'],
-  ['orderManagementMethod', 'usualTables', 'lunchWaiters', 'kitchenCommunicationMethods', 'additionalOrderHandling'],
-  ['problems', 'problemDescription', 'lastIncident', 'currentSolution'],
-  ['usesYape', 'usesPlin', 'verifiedBy', 'tableIdentificationMethods', 'fraudExperience'],
+  [
+    'orderManagementMethod',
+    'usualTables',
+    'lunchWaiters',
+    'kitchenCommunicationMethods',
+    'kitchenErrorFrequency',
+    'additionalOrderHandling',
+    'missedChargeFrequency',
+  ],
+  ['problems', 'problemDescription', 'lastIncident', 'currentSolutionMethods', 'paidForSolutionBefore'],
+  [
+    'usesYape',
+    'usesPlin',
+    'verifiedBy',
+    'verificationTiming',
+    'tableIdentificationMethods',
+    'unidentifiedPaymentFrequency',
+    'fraudExperience',
+  ],
   ['androidUsage', 'wifi', 'mobileData', 'internetReliability', 'appAdoption'],
   ['wantsToTry', 'interestLevel', 'willingnessToPay', 'expectedMonthlyPrice', 'observations'],
 ];
@@ -81,15 +114,6 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const autosave = useDraftAutosave(draftKey, values, dirty);
-  const stepsNav = useRef<HTMLElement>(null);
-
-  // Al cambiar de sección, desplaza solo en horizontal la barra de pasos para mostrar la activa.
-  // (Nunca en vertical: no debe mover la página mientras se escribe.)
-  useEffect(() => {
-    const nav = stepsNav.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-current="step"]');
-    if (nav && active) nav.scrollTo({ left: active.offsetLeft - 16 });
-  }, [step, load.status]);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,7 +139,13 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
       if (errors[key]) setErrors(({ [key]: _, ...rest }) => rest);
     };
 
-  type MultiKey = 'problems' | 'kitchenCommunicationMethods' | 'additionalOrderHandling' | 'verifiedBy' | 'tableIdentificationMethods';
+  type MultiKey =
+    | 'problems'
+    | 'kitchenCommunicationMethods'
+    | 'additionalOrderHandling'
+    | 'verifiedBy'
+    | 'tableIdentificationMethods'
+    | 'currentSolutionMethods';
 
   /** Alterna una opción de selección múltiple. `exclusive` desmarca todo lo demás (p. ej. "Ninguno"). */
   const toggle = (key: MultiKey, exclusive?: string) => (option: string) => {
@@ -213,43 +243,16 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
         </p>
       )}
 
-      <nav ref={stepsNav} aria-label="Secciones del formulario" className="-mx-4 mb-4 overflow-x-auto px-4">
-        <ol className="flex gap-2">
-          {STEPS.map((label, i) => {
-            const p = progress[i]!;
-            const current = i === step;
-            const complete = p.answered === p.total;
-            return (
-              <li key={label}>
-                <button
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-current={current ? 'step' : undefined}
-                  aria-label={`${label}: ${p.answered} de ${p.total} respondidas${p.hasError ? ', con errores' : ''}`}
-                  className={`flex min-h-12 items-center gap-2 rounded-full border-2 pr-2 pl-4 text-sm font-semibold whitespace-nowrap
-                    transition-colors duration-150 motion-reduce:transition-none
-                    ${p.hasError ? 'border-danger' : current ? 'border-brand-700' : 'border-line'}
-                    ${current ? 'bg-brand-700 text-white' : 'bg-white text-ink hover:bg-brand-50'}`}
-                >
-                  {label}
-                  <span
-                    aria-hidden
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums
-                      ${p.hasError ? 'bg-danger text-white' : complete ? 'bg-success text-white' : current ? 'bg-white text-brand-700' : 'bg-surface text-ink'}`}
-                  >
-                    {p.hasError ? <AlertTriangle className="size-4" /> : complete ? <Check className="size-4" strokeWidth={3} /> : `${p.answered}/${p.total}`}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <SectionTabs
+        current={step}
+        onSelect={goTo}
+        tabs={STEPS.map((st, i) => ({ ...st, ...progress[i]! }))}
+      />
 
       <Card className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 className="text-xl font-bold">{step === 0 ? 'Datos del establecimiento' : STEPS[step]}</h2>
+            <h2 className="text-xl font-bold">{STEPS[step]!.title}</h2>
             <p className="text-sm text-muted">
               Sección {step + 1} de {STEPS.length} · {answeredTotal} de {fieldsTotal} preguntas respondidas
             </p>
@@ -332,6 +335,13 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               onToggle={toggle('kitchenCommunicationMethods')}
             />
             <TextAreaField label="Nota sobre cocina (opcional)" rows={2} value={values.kitchenCommunication} onChange={set('kitchenCommunication')} />
+            <ChoiceField
+              label="¿Con qué frecuencia cocina prepara algo equivocado o se olvida un pedido?"
+              options={FREQUENCY_OPTIONS}
+              columns={5}
+              value={values.kitchenErrorFrequency}
+              onChange={set('kitchenErrorFrequency')}
+            />
             <MultiChoiceField
               label="¿Qué sucede cuando un cliente agrega más platos o bebidas?"
               hint="Puede marcar varios."
@@ -340,6 +350,14 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               onToggle={toggle('additionalOrderHandling')}
             />
             <TextAreaField label="Nota sobre adicionales (opcional)" rows={2} value={values.additionalOrders} onChange={set('additionalOrders')} />
+            <ChoiceField
+              label="¿Con qué frecuencia se olvida cobrar algo adicional?"
+              hint="Piense en la última semana."
+              options={FREQUENCY_OPTIONS}
+              columns={5}
+              value={values.missedChargeFrequency}
+              onChange={set('missedChargeFrequency')}
+            />
           </>
         )}
 
@@ -354,7 +372,19 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
             />
             <TextAreaField label="¿Cuál es el problema más frecuente?" value={values.problemDescription} onChange={set('problemDescription')} />
             <TextAreaField label="¿Qué ocurrió la última vez que tuvieron un error?" value={values.lastIncident} onChange={set('lastIncident')} />
-            <TextAreaField label="¿Qué solución utilizan actualmente?" value={values.currentSolution} onChange={set('currentSolution')} />
+            <MultiChoiceField
+              label="¿Qué solución utilizan actualmente?"
+              hint="Puede marcar varios."
+              options={CURRENT_SOLUTION_OPTIONS}
+              value={values.currentSolutionMethods}
+              onToggle={toggle('currentSolutionMethods', NOTHING_DONE)}
+            />
+            <TextAreaField label="Nota sobre la solución actual (opcional)" rows={2} value={values.currentSolution} onChange={set('currentSolution')} />
+            <YesNoField
+              label="¿Han pagado alguna vez por un sistema o app para esto?"
+              value={values.paidForSolutionBefore}
+              onChange={set('paidForSolutionBefore')}
+            />
           </>
         )}
 
@@ -369,6 +399,13 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               onToggle={toggle('verifiedBy', NOBODY_VERIFIES)}
             />
             <TextAreaField label="Nota sobre verificación (opcional)" rows={2} value={values.verificationMethod} onChange={set('verificationMethod')} />
+            <ChoiceField
+              label="¿Cuándo verifican el pago?"
+              options={VERIFICATION_TIMING_OPTIONS}
+              columns={3}
+              value={values.verificationTiming}
+              onChange={set('verificationTiming')}
+            />
             <MultiChoiceField
               label="¿Cómo identifican a qué mesa corresponde cada pago?"
               hint="Puede marcar varios."
@@ -377,6 +414,13 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               onToggle={toggle('tableIdentificationMethods')}
             />
             <TextAreaField label="Nota sobre identificación de mesa (opcional)" rows={2} value={values.tableIdentification} onChange={set('tableIdentification')} />
+            <ChoiceField
+              label="¿Con qué frecuencia no saben de qué mesa es un pago?"
+              options={FREQUENCY_OPTIONS}
+              columns={5}
+              value={values.unidentifiedPaymentFrequency}
+              onChange={set('unidentifiedPaymentFrequency')}
+            />
             <YesNoField label="¿Han tenido problemas con capturas falsas?" value={values.fraudExperience} onChange={set('fraudExperience')} />
             {values.fraudExperience === true && (
               <TextAreaField label="¿Qué pasó con las capturas falsas?" value={values.fraudDescription} onChange={set('fraudDescription')} />
