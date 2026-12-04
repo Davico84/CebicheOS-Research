@@ -5,3 +5,4 @@ dev-dist
 .vscode/*
 !.vscode/extensions.json
 *.tsbuildinfo
+__pycache__/
