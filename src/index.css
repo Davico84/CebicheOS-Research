@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-50: #eef5fa;
+  --color-brand-100: #d6e7f2;
+  --color-brand-600: #155380;
+  --color-brand-700: #0f3d5c;
+  --color-brand-800: #0a2c43;
+  --color-ink: #0b1620;
+  --color-muted: #3d4b57;
+  --color-line: #9aa8b4;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 18px;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid #f5b400;
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(11 22 32 / 0.6);
+  }
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+}
