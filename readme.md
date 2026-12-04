@@ -36,6 +36,21 @@ GitHub Pages, Vercel…), en la raíz o en una subcarpeta.
 
 Otros comandos: `npm run typecheck`, `npm run icons` (regenera los iconos PNG de `public/`).
 
+## Publicar en GitHub Pages
+
+El workflow `.github/workflows/deploy-pages.yml` genera y publica `dist/` en cada push a `main`
+(o a mano: Actions › Deploy GitHub Pages › Run workflow).
+
+1. Una sola vez: en GitHub, **Settings › Pages › Build and deployment › Source = GitHub Actions**.
+2. Integra a `main`; al terminar el workflow la app queda en
+   `https://<usuario>.github.io/<repositorio>/` (la URL exacta aparece en el resumen del workflow).
+3. Instala la PWA en cada tablet desde esa URL (siguiente sección). Usa siempre la misma URL.
+
+- Pages en un repositorio **privado** requiere GitHub Pro/Team/Enterprise. Con plan Free, haz público
+  el repositorio o sube `dist/` a otro hosting estático HTTPS (Netlify, Cloudflare Pages).
+- Pages solo sirve archivos: las entrevistas siguen guardadas únicamente en cada tablet.
+- Si un build falla (por ejemplo, error de tipos), no se publica y queda la versión anterior.
+
 ## Instalar la PWA en Android
 
 El Service Worker y la instalación **requieren HTTPS** (o `localhost`). Por `http://192.168…` la app
