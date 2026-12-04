@@ -8,6 +8,11 @@ import { navigate, paths } from '../hooks/useHashRoute';
 import { deleteSurvey, getSurvey } from '../db/surveyRepository';
 import type { Survey } from '../types/survey';
 import {
+  ADDITIONAL_ORDER_OPTIONS,
+  KITCHEN_COMM_OPTIONS,
+  TABLE_ID_OPTIONS,
+  VERIFIER_OPTIONS,
+  labelsOf,
   APP_ADOPTION_OPTIONS,
   INTEREST_OPTIONS,
   INTERNET_RELIABILITY_OPTIONS,
@@ -19,6 +24,7 @@ import {
   yesNoLabel,
 } from '../utils/options';
 import { formatDateTime, formatSoles } from '../utils/format';
+import { formatCoords, googleMapsUrl } from '../utils/geo';
 
 type Value = string | number | undefined;
 
@@ -38,6 +44,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="mb-1 text-xl font-bold">{title}</h2>
       <dl>{children}</dl>
     </Card>
+  );
+}
+
+/** Opciones marcadas + nota. Compatible con entrevistas antiguas que solo tienen texto. */
+function choicesWithNote(labels: string, note: string | undefined): ReactNode {
+  if (!labels && !note) return undefined;
+  return (
+    <>
+      {labels && <span className="block">{labels}</span>}
+      {note && <span className="block text-muted">Nota: {note}</span>}
+    </>
   );
 }
 
@@ -103,6 +120,26 @@ export function SurveyDetail({ id }: { id: string }) {
         <Row label="Entrevistado" value={s.intervieweeName} />
         <Row label="Cargo" value={roleText(s)} />
         <Row label="Ubicación" value={s.location} />
+        <Row
+          label="GPS"
+          value={
+            s.geo ? (
+              <>
+                <span className="block tabular-nums">
+                  {formatCoords(s.geo)} <span className="text-muted">(±{s.geo.accuracy} m)</span>
+                </span>
+                <a
+                  href={googleMapsUrl(s.geo)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline"
+                >
+                  Abrir en Google Maps
+                </a>
+              </>
+            ) : undefined
+          }
+        />
         <Row label="N° de mesas" value={s.tableCount} />
         <Row label="N° de mozos" value={s.waiterCount} />
       </Section>
@@ -111,8 +148,14 @@ export function SurveyDetail({ id }: { id: string }) {
         <Row label="Método de registro de pedidos" value={labelOf(ORDER_METHOD_OPTIONS, s.orderManagementMethod)} />
         <Row label="Mesas que atienden normalmente" value={s.operation.usualTables} />
         <Row label="Mozos en el almuerzo" value={s.operation.lunchWaiters} />
-        <Row label="Comunicación de pedidos a cocina" value={s.operation.kitchenCommunication} />
-        <Row label="Cuando el cliente agrega platos o bebidas" value={s.operation.additionalOrders} />
+        <Row
+          label="Comunicación de pedidos a cocina"
+          value={choicesWithNote(labelsOf(KITCHEN_COMM_OPTIONS, s.operation.kitchenCommunicationMethods, ', '), s.operation.kitchenCommunication)}
+        />
+        <Row
+          label="Cuando el cliente agrega platos o bebidas"
+          value={choicesWithNote(labelsOf(ADDITIONAL_ORDER_OPTIONS, s.operation.additionalOrderHandling, ', '), s.operation.additionalOrders)}
+        />
       </Section>
 
       <Section title="B. Problemas y pérdidas">
@@ -136,8 +179,14 @@ export function SurveyDetail({ id }: { id: string }) {
       <Section title="C. Cobros">
         <Row label="Aceptan Yape" value={yesNoLabel(s.payments.usesYape)} />
         <Row label="Aceptan Plin" value={yesNoLabel(s.payments.usesPlin)} />
-        <Row label="Quién verifica los pagos" value={s.payments.verificationMethod} />
-        <Row label="Cómo identifican la mesa del pago" value={s.payments.tableIdentification} />
+        <Row
+          label="Quién verifica los pagos"
+          value={choicesWithNote(labelsOf(VERIFIER_OPTIONS, s.payments.verifiedBy, ', '), s.payments.verificationMethod)}
+        />
+        <Row
+          label="Cómo identifican la mesa del pago"
+          value={choicesWithNote(labelsOf(TABLE_ID_OPTIONS, s.payments.tableIdentificationMethods, ', '), s.payments.tableIdentification)}
+        />
         <Row label="Problemas con capturas falsas" value={yesNoLabel(s.payments.fraudExperience)} />
         {s.payments.fraudExperience && <Row label="Detalle" value={s.payments.fraudDescription} />}
       </Section>

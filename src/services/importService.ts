@@ -1,5 +1,5 @@
 import { bulkPutSurveys, getSurveyIds } from '../db/surveyRepository';
-import type { Survey } from '../types/survey';
+import type { GeoPoint, Survey } from '../types/survey';
 import { UUID_RE } from '../utils/uuid';
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -45,6 +45,22 @@ function optBool(o: Obj, key: string, path: string): boolean | undefined {
   if (typeof v !== 'boolean') throw new Error(`"${path}${key}" debe ser verdadero/falso`);
   return v;
 }
+function optStrArr(o: Obj, key: string, path: string): string[] | undefined {
+  const v = o[key];
+  if (v === undefined || v === null) return undefined;
+  if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) throw new Error(`"${path}${key}" debe ser una lista de textos`);
+  return [...new Set(v as string[])];
+}
+function optGeo(o: Obj): GeoPoint | undefined {
+  const v = o.geo;
+  if (v === undefined || v === null) return undefined;
+  if (!isObj(v)) throw new Error('"geo" debe ser un objeto');
+  const { latitude, longitude, accuracy } = v;
+  if (typeof latitude !== 'number' || latitude < -90 || latitude > 90) throw new Error('"geo.latitude" inválida');
+  if (typeof longitude !== 'number' || longitude < -180 || longitude > 180) throw new Error('"geo.longitude" inválida');
+  if (typeof accuracy !== 'number' || !Number.isFinite(accuracy) || accuracy < 0) throw new Error('"geo.accuracy" inválida');
+  return { latitude, longitude, accuracy, capturedAt: isoDate(v, 'capturedAt') };
+}
 function optObj(o: Obj, key: string): Obj {
   const v = o[key];
   if (v === undefined || v === null) return {};
@@ -83,13 +99,16 @@ export function parseSurvey(raw: unknown): Survey {
     intervieweeRole: optStr(raw, 'intervieweeRole', ''),
     intervieweeRoleOther: optStr(raw, 'intervieweeRoleOther', ''),
     location: optStr(raw, 'location', ''),
+    geo: optGeo(raw),
     tableCount: optNum(raw, 'tableCount', ''),
     waiterCount: optNum(raw, 'waiterCount', ''),
     orderManagementMethod: optStr(raw, 'orderManagementMethod', ''),
     operation: {
       usualTables: optNum(op, 'usualTables', 'operation.'),
       lunchWaiters: optNum(op, 'lunchWaiters', 'operation.'),
+      kitchenCommunicationMethods: optStrArr(op, 'kitchenCommunicationMethods', 'operation.'),
       kitchenCommunication: optStr(op, 'kitchenCommunication', 'operation.'),
+      additionalOrderHandling: optStrArr(op, 'additionalOrderHandling', 'operation.'),
       additionalOrders: optStr(op, 'additionalOrders', 'operation.'),
     },
     problems: [...new Set(problemsRaw as string[])],
@@ -99,7 +118,9 @@ export function parseSurvey(raw: unknown): Survey {
     payments: {
       usesYape: optBool(pay, 'usesYape', 'payments.'),
       usesPlin: optBool(pay, 'usesPlin', 'payments.'),
+      verifiedBy: optStrArr(pay, 'verifiedBy', 'payments.'),
       verificationMethod: optStr(pay, 'verificationMethod', 'payments.'),
+      tableIdentificationMethods: optStrArr(pay, 'tableIdentificationMethods', 'payments.'),
       tableIdentification: optStr(pay, 'tableIdentification', 'payments.'),
       fraudExperience: optBool(pay, 'fraudExperience', 'payments.'),
       fraudDescription: optStr(pay, 'fraudDescription', 'payments.'),

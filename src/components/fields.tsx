@@ -51,6 +51,7 @@ interface TextProps {
   placeholder?: string;
   autoFocus?: boolean;
   onBlur?: () => void;
+  rows?: number;
 }
 
 export function TextField({ label, value, onChange, hint, error, required, placeholder, autoFocus, onBlur }: TextProps) {
@@ -74,14 +75,14 @@ export function TextField({ label, value, onChange, hint, error, required, place
   );
 }
 
-export function TextAreaField({ label, value, onChange, hint, error, placeholder }: TextProps) {
+export function TextAreaField({ label, value, onChange, hint, error, placeholder, rows = 3 }: TextProps) {
   return (
     <Field label={label} hint={hint} error={error}>
       {({ inputId, describedBy }) => (
         <textarea
           id={inputId}
           value={value}
-          rows={3}
+          rows={rows}
           placeholder={placeholder}
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.value)}

@@ -2,7 +2,13 @@ import { getAllSurveys } from '../db/surveyRepository';
 import { SCHEMA_VERSION, type BackupFile, type Survey } from '../types/survey';
 import { downloadFile } from '../utils/download';
 import { fileStamp, formatDateTime } from '../utils/format';
+import { googleMapsUrl } from '../utils/geo';
 import {
+  ADDITIONAL_ORDER_OPTIONS,
+  KITCHEN_COMM_OPTIONS,
+  TABLE_ID_OPTIONS,
+  VERIFIER_OPTIONS,
+  labelsOf,
   APP_ADOPTION_OPTIONS,
   INTEREST_OPTIONS,
   INTERNET_RELIABILITY_OPTIONS,
@@ -32,21 +38,29 @@ const CSV_COLUMNS: [string, (s: Survey) => Cell][] = [
         : labelOf(ROLE_OPTIONS, s.intervieweeRole),
   ],
   ['Ubicación', (s) => s.location],
+  ['Latitud', (s) => s.geo?.latitude],
+  ['Longitud', (s) => s.geo?.longitude],
+  ['Precisión GPS (m)', (s) => s.geo?.accuracy],
+  ['Google Maps', (s) => (s.geo ? googleMapsUrl(s.geo) : undefined)],
   ['N° de mesas', (s) => s.tableCount],
   ['N° de mozos', (s) => s.waiterCount],
   ['Método de registro de pedidos', (s) => labelOf(ORDER_METHOD_OPTIONS, s.orderManagementMethod)],
   ['Mesas atendidas normalmente', (s) => s.operation.usualTables],
   ['Mozos en el almuerzo', (s) => s.operation.lunchWaiters],
-  ['Comunicación de pedidos a cocina', (s) => s.operation.kitchenCommunication],
-  ['Cuando el cliente agrega platos/bebidas', (s) => s.operation.additionalOrders],
+  ['Comunicación de pedidos a cocina', (s) => labelsOf(KITCHEN_COMM_OPTIONS, s.operation.kitchenCommunicationMethods)],
+  ['Comunicación a cocina (nota)', (s) => s.operation.kitchenCommunication],
+  ['Cuando el cliente agrega platos/bebidas', (s) => labelsOf(ADDITIONAL_ORDER_OPTIONS, s.operation.additionalOrderHandling)],
+  ['Platos/bebidas adicionales (nota)', (s) => s.operation.additionalOrders],
   ['Problemas identificados', (s) => s.problems.map((p) => labelOf(PROBLEM_OPTIONS, p)).join(' | ')],
   ['Problema más frecuente', (s) => s.problemDescription],
   ['Último error', (s) => s.lastIncident],
   ['Solución actual', (s) => s.currentSolution],
   ['Acepta Yape', (s) => yesNoLabel(s.payments.usesYape)],
   ['Acepta Plin', (s) => yesNoLabel(s.payments.usesPlin)],
-  ['Quién verifica los pagos', (s) => s.payments.verificationMethod],
-  ['Cómo identifican la mesa del pago', (s) => s.payments.tableIdentification],
+  ['Quién verifica los pagos', (s) => labelsOf(VERIFIER_OPTIONS, s.payments.verifiedBy)],
+  ['Verificación de pagos (nota)', (s) => s.payments.verificationMethod],
+  ['Cómo identifican la mesa del pago', (s) => labelsOf(TABLE_ID_OPTIONS, s.payments.tableIdentificationMethods)],
+  ['Identificación de mesa (nota)', (s) => s.payments.tableIdentification],
   ['Problemas con capturas falsas', (s) => yesNoLabel(s.payments.fraudExperience)],
   ['Detalle capturas falsas', (s) => s.payments.fraudDescription],
   ['Usan celulares Android', (s) => yesNoLabel(s.technology.androidUsage)],
@@ -63,9 +77,15 @@ const CSV_COLUMNS: [string, (s: Survey) => Cell][] = [
 
 function csvCell(value: Cell, sep: CsvSeparator): string {
   if (value === undefined) return '';
-  let text = typeof value === 'number' ? (sep === ';' ? String(value).replace('.', ',') : String(value)) : value;
-  // Evita que Excel interprete el texto como fórmula (inyección CSV).
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  let text: string;
+  if (typeof value === 'number') {
+    // Números (incluidas coordenadas negativas) se exportan como número, sin protección de fórmula.
+    text = sep === ';' ? String(value).replace('.', ',') : String(value);
+  } else {
+    text = value;
+    // Evita que Excel interprete el texto como fórmula (inyección CSV).
+    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  }
   if (text.includes(sep) || /["\r\n]/.test(text)) text = `"${text.replace(/"/g, '""')}"`;
   return text;
 }

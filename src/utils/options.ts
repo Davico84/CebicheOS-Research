@@ -19,6 +19,45 @@ export const ORDER_METHOD_OPTIONS: Option[] = [
   { value: 'combinacion', label: 'Combinación de métodos' },
 ];
 
+export const KITCHEN_COMM_OPTIONS: Option[] = [
+  { value: 'comanda_papel', label: 'El mozo lleva la comanda en papel' },
+  { value: 'voz', label: 'Lo dicen de voz' },
+  { value: 'whatsapp', label: 'WhatsApp o mensaje' },
+  { value: 'pos', label: 'Impresora o pantalla en cocina (POS)' },
+  { value: 'otro', label: 'Otro' },
+];
+
+export const ADDITIONAL_ORDER_OPTIONS: Option[] = [
+  { value: 'misma_comanda', label: 'Se anota en la misma comanda' },
+  { value: 'nueva_comanda', label: 'Se hace una comanda nueva' },
+  { value: 'voz_sin_anotar', label: 'Se avisa de voz, sin anotar' },
+  { value: 'memoria', label: 'El mozo lo recuerda de memoria' },
+  { value: 'no_registrado', label: 'A veces no queda registrado' },
+];
+
+export const NOBODY_VERIFIES = 'nadie';
+
+export const VERIFIER_OPTIONS: Option[] = [
+  { value: 'dueno', label: 'Dueño' },
+  { value: 'cajero', label: 'Cajero' },
+  { value: 'mozo', label: 'Mozo' },
+  { value: NOBODY_VERIFIES, label: 'Nadie' },
+];
+
+export const TABLE_ID_OPTIONS: Option[] = [
+  { value: 'captura', label: 'El cliente muestra la captura' },
+  { value: 'nombre', label: 'Por el nombre en Yape/Plin' },
+  { value: 'monto', label: 'Por el monto' },
+  { value: 'mozo_avisa', label: 'El mozo avisa de qué mesa es' },
+  { value: 'notificacion', label: 'Revisan la notificación en el celular del dueño o de caja' },
+  { value: 'no_identifican', label: 'No lo identifican bien / se confunden' },
+];
+
+/** Etiquetas de una lista de valores, unidas con el separador indicado. */
+export function labelsOf(options: Option[], values: string[] | undefined, sep = ' | '): string {
+  return (values ?? []).map((v) => labelOf(options, v)).join(sep);
+}
+
 export const NO_PROBLEM = 'ninguno';
 
 export const PROBLEM_OPTIONS: Option[] = [

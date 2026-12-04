@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Save, Trash2, AlertTriangle, Check } from 'lucid
 import { Button, Card, PageTitle } from '../components/ui';
 import { ChoiceField, MultiChoiceField, NumberField, TextAreaField, TextField, YesNoField } from '../components/fields';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { GeoField } from '../components/GeoField';
 import { useToast } from '../components/Toast';
 import { useDraftAutosave } from '../hooks/useDraftAutosave';
 import { navigate, paths } from '../hooks/useHashRoute';
@@ -23,13 +24,18 @@ import {
   type FormErrors,
 } from '../utils/surveyMapper';
 import {
+  ADDITIONAL_ORDER_OPTIONS,
   APP_ADOPTION_OPTIONS,
   INTEREST_OPTIONS,
   INTERNET_RELIABILITY_OPTIONS,
+  KITCHEN_COMM_OPTIONS,
+  NOBODY_VERIFIES,
   NO_PROBLEM,
   ORDER_METHOD_OPTIONS,
   PROBLEM_OPTIONS,
   ROLE_OPTIONS,
+  TABLE_ID_OPTIONS,
+  VERIFIER_OPTIONS,
   WILLINGNESS_OPTIONS,
 } from '../utils/options';
 import { formatDateTime } from '../utils/format';
@@ -46,9 +52,9 @@ const STEPS = [
 /** Campos de cada sección: para mostrar el avance y llevar al usuario a la sección con errores. */
 const STEP_FIELDS: (keyof SurveyFormValues)[][] = [
   ['restaurantName', 'intervieweeName', 'intervieweeRole', 'location', 'tableCount', 'waiterCount'],
-  ['orderManagementMethod', 'usualTables', 'lunchWaiters', 'kitchenCommunication', 'additionalOrders'],
+  ['orderManagementMethod', 'usualTables', 'lunchWaiters', 'kitchenCommunicationMethods', 'additionalOrderHandling'],
   ['problems', 'problemDescription', 'lastIncident', 'currentSolution'],
-  ['usesYape', 'usesPlin', 'verificationMethod', 'tableIdentification', 'fraudExperience'],
+  ['usesYape', 'usesPlin', 'verifiedBy', 'tableIdentificationMethods', 'fraudExperience'],
   ['androidUsage', 'wifi', 'mobileData', 'internetReliability', 'appAdoption'],
   ['wantsToTry', 'interestLevel', 'willingnessToPay', 'expectedMonthlyPrice', 'observations'],
 ];
@@ -109,15 +115,19 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
       if (errors[key]) setErrors(({ [key]: _, ...rest }) => rest);
     };
 
-  const toggleProblem = (p: string) => {
+  type MultiKey = 'problems' | 'kitchenCommunicationMethods' | 'additionalOrderHandling' | 'verifiedBy' | 'tableIdentificationMethods';
+
+  /** Alterna una opción de selección múltiple. `exclusive` desmarca todo lo demás (p. ej. "Ninguno"). */
+  const toggle = (key: MultiKey, exclusive?: string) => (option: string) => {
     setValues((prev) => {
-      let problems: string[];
-      if (p === NO_PROBLEM) problems = prev.problems.includes(NO_PROBLEM) ? [] : [NO_PROBLEM];
+      const current = prev[key];
+      let next: string[];
+      if (option === exclusive) next = current.includes(option) ? [] : [option];
       else {
-        const rest = prev.problems.filter((x) => x !== NO_PROBLEM);
-        problems = rest.includes(p) ? rest.filter((x) => x !== p) : [...rest, p];
+        const rest = current.filter((x) => x !== exclusive);
+        next = rest.includes(option) ? rest.filter((x) => x !== option) : [...rest, option];
       }
-      return { ...prev, problems };
+      return { ...prev, [key]: next };
     });
     setDirty(true);
   };
@@ -282,7 +292,13 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
             {values.intervieweeRole === 'otro' && (
               <TextField label="Especifique el cargo" value={values.intervieweeRoleOther} onChange={set('intervieweeRoleOther')} />
             )}
-            <TextField label="Ubicación o dirección" value={values.location} onChange={set('location')} />
+            <TextField
+              label="Ubicación o dirección"
+              hint="Referencia escrita, p. ej. «frente al muelle»."
+              value={values.location}
+              onChange={set('location')}
+            />
+            <GeoField value={values.geo} onChange={set('geo')} />
             <p className="rounded-xl bg-brand-50 p-3 text-muted">
               <span className="font-semibold text-ink">Fecha y hora: </span>
               {load.original
@@ -308,8 +324,22 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               <NumberField label="¿Cuántas mesas atienden normalmente?" value={values.usualTables} onChange={set('usualTables')} error={errors.usualTables} />
               <NumberField label="¿Cuántos mozos trabajan durante el almuerzo?" value={values.lunchWaiters} onChange={set('lunchWaiters')} error={errors.lunchWaiters} />
             </div>
-            <TextAreaField label="¿Cómo comunican los pedidos a cocina?" value={values.kitchenCommunication} onChange={set('kitchenCommunication')} />
-            <TextAreaField label="¿Qué sucede cuando un cliente agrega más platos o bebidas?" value={values.additionalOrders} onChange={set('additionalOrders')} />
+            <MultiChoiceField
+              label="¿Cómo comunican los pedidos a cocina?"
+              hint="Puede marcar varios."
+              options={KITCHEN_COMM_OPTIONS}
+              value={values.kitchenCommunicationMethods}
+              onToggle={toggle('kitchenCommunicationMethods')}
+            />
+            <TextAreaField label="Nota sobre cocina (opcional)" rows={2} value={values.kitchenCommunication} onChange={set('kitchenCommunication')} />
+            <MultiChoiceField
+              label="¿Qué sucede cuando un cliente agrega más platos o bebidas?"
+              hint="Puede marcar varios."
+              options={ADDITIONAL_ORDER_OPTIONS}
+              value={values.additionalOrderHandling}
+              onToggle={toggle('additionalOrderHandling')}
+            />
+            <TextAreaField label="Nota sobre adicionales (opcional)" rows={2} value={values.additionalOrders} onChange={set('additionalOrders')} />
           </>
         )}
 
@@ -320,7 +350,7 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
               hint="Puede marcar varios."
               options={PROBLEM_OPTIONS}
               value={values.problems}
-              onToggle={toggleProblem}
+              onToggle={toggle('problems', NO_PROBLEM)}
             />
             <TextAreaField label="¿Cuál es el problema más frecuente?" value={values.problemDescription} onChange={set('problemDescription')} />
             <TextAreaField label="¿Qué ocurrió la última vez que tuvieron un error?" value={values.lastIncident} onChange={set('lastIncident')} />
@@ -332,8 +362,21 @@ export function SurveyForm({ surveyId }: { surveyId?: string }) {
           <>
             <YesNoField label="¿Aceptan Yape?" value={values.usesYape} onChange={set('usesYape')} />
             <YesNoField label="¿Aceptan Plin?" value={values.usesPlin} onChange={set('usesPlin')} />
-            <TextField label="¿Quién verifica los pagos?" value={values.verificationMethod} onChange={set('verificationMethod')} />
-            <TextAreaField label="¿Cómo identifican a qué mesa corresponde cada pago?" value={values.tableIdentification} onChange={set('tableIdentification')} />
+            <MultiChoiceField
+              label="¿Quién verifica los pagos?"
+              options={VERIFIER_OPTIONS}
+              value={values.verifiedBy}
+              onToggle={toggle('verifiedBy', NOBODY_VERIFIES)}
+            />
+            <TextAreaField label="Nota sobre verificación (opcional)" rows={2} value={values.verificationMethod} onChange={set('verificationMethod')} />
+            <MultiChoiceField
+              label="¿Cómo identifican a qué mesa corresponde cada pago?"
+              hint="Puede marcar varios."
+              options={TABLE_ID_OPTIONS}
+              value={values.tableIdentificationMethods}
+              onToggle={toggle('tableIdentificationMethods')}
+            />
+            <TextAreaField label="Nota sobre identificación de mesa (opcional)" rows={2} value={values.tableIdentification} onChange={set('tableIdentification')} />
             <YesNoField label="¿Han tenido problemas con capturas falsas?" value={values.fraudExperience} onChange={set('fraudExperience')} />
             {values.fraudExperience === true && (
               <TextAreaField label="¿Qué pasó con las capturas falsas?" value={values.fraudDescription} onChange={set('fraudDescription')} />
