@@ -10,6 +10,8 @@ Entregables del proyecto en formato [OpenSpec](https://github.com/Fission-AI/Ope
 Cambios activos:
 - `add-research-mvp`: pendiente verificación en tablet Android real (3.9–3.11).
 - `simplify-questions-and-gps`: pendiente prueba de GPS en tablet real en modo avión (4.2).
+- `add-pain-frequency`: implementado; listo para archivar.
+- `improve-form-section-tabs`: implementado; listo para archivar.
 
 Con la CLI (opcional, no es dependencia del proyecto):
 
