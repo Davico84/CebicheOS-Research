@@ -7,7 +7,9 @@ Entregables del proyecto en formato [OpenSpec](https://github.com/Fission-AI/Ope
   `tasks.md` (entregables y criterios de aceptación), `specs/` (deltas de requisitos).
 - `specs/` — verdad actual. Se llena al archivar un cambio terminado.
 
-Cambio activo: `add-research-mvp` (pendiente verificación en tablet Android real, tareas 3.9–3.11).
+Cambios activos:
+- `add-research-mvp`: pendiente verificación en tablet Android real (3.9–3.11).
+- `simplify-questions-and-gps`: pendiente prueba de GPS en tablet real en modo avión (4.2).
 
 Con la CLI (opcional, no es dependencia del proyecto):
 

@@ -80,6 +80,19 @@ inválidas) → **Importar** → confirma.
   usa siempre la misma URL o importa un respaldo.
 - La fecha de registro es la del reloj de la tablet: mantenla con fecha y hora correctas.
 
+## Ubicación GPS
+
+En "Datos del establecimiento", **Capturar ubicación GPS** guarda latitud, longitud y precisión
+usando el GPS de la tablet, **sin datos móviles**.
+
+- Captúrala en la puerta del local, con cielo abierto. Sin datos, la primera lectura puede tardar
+  hasta 2 minutos; se detiene sola al llegar a ±20 m, o pulsa "Usar esta ubicación".
+- Android pide permiso de ubicación la primera vez. Si se negó: Ajustes › Aplicaciones › Chrome ›
+  Permisos › Ubicación.
+- Solo funciona con la app instalada o abierta por HTTPS.
+- No hay mapa offline: se guardan las coordenadas. El enlace "Abrir en Google Maps" (detalle y CSV)
+  funciona cuando haya internet.
+
 ## Estructura
 
 ```
