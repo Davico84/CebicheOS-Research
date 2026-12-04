@@ -101,6 +101,39 @@ export function Dashboard() {
         )}
       </Card>
 
+      <Card>
+        <h2 className="text-xl font-bold">Frecuencia de problemas</h2>
+        <p className="mb-3 text-sm text-muted">Entre las entrevistas que respondieron cada pregunta (sin contar «No sabe»).</p>
+        {stats.pain.every((p) => p.answered === 0) ? (
+          <p className="text-muted">Aún no hay respuestas de frecuencia.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {stats.pain.map((p) => {
+              const pct = p.answered > 0 ? Math.round((p.count / p.answered) * 100) : 0;
+              return (
+                <li key={p.key}>
+                  <div className="mb-1 flex justify-between gap-3">
+                    <span className="font-medium">{p.label}</span>
+                    <span className="shrink-0 font-bold tabular-nums">
+                      {p.answered > 0 ? (
+                        <>
+                          {p.count} <span className="font-normal text-muted">de {p.answered} · {pct}%</span>
+                        </>
+                      ) : (
+                        <span className="font-normal text-muted">sin datos</span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="h-3 rounded-full bg-brand-50" aria-hidden>
+                    <div className="h-3 rounded-full bg-brand-700" style={{ width: `${pct}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+
       <LinkButton href={paths.list} variant="secondary" icon={ClipboardList} block>
         Ver historial ({surveys.length})
       </LinkButton>

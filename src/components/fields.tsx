@@ -163,9 +163,15 @@ export function ChoiceField({
   options: Option[];
   value: string;
   onChange: (v: string) => void;
-  columns?: 2 | 3 | 4;
+  columns?: 2 | 3 | 4 | 5;
 }) {
-  const cols = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[columns];
+  const cols = {
+    2: 'sm:grid-cols-2',
+    3: 'sm:grid-cols-3',
+    4: 'grid-cols-2 sm:grid-cols-4',
+    // 5 opciones (escala de frecuencia): 2 columnas en teléfono, 3 en tablet vertical, 5 en horizontal.
+    5: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
+  }[columns];
   return (
     <Group label={label} hint={hint} role="radiogroup">
       <div className={`grid gap-2 ${cols}`}>

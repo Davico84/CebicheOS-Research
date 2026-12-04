@@ -1,5 +1,5 @@
 import type { Survey } from '../types/survey';
-import { NO_PROBLEM, PROBLEM_OPTIONS, labelOf } from './options';
+import { FREQUENT_VALUES, NO_PROBLEM, PROBLEM_OPTIONS, labelOf } from './options';
 import { normalizeText } from './format';
 
 export interface DashboardStats {
@@ -9,7 +9,24 @@ export interface DashboardStats {
   willingToPay: number;
   maybePay: number;
   topProblems: { value: string; label: string; count: number }[];
+  /** Indicadores de dolor: cuántas entrevistas cumplen la condición entre las que respondieron. */
+  pain: { key: string; label: string; count: number; answered: number }[];
 }
+
+/** Cuenta entre las entrevistas que respondieron (`get` distinto de undefined/''). */
+function ratio(surveys: Survey[], get: (s: Survey) => string | boolean | undefined, hit: (v: string | boolean) => boolean) {
+  let answered = 0;
+  let count = 0;
+  for (const s of surveys) {
+    const v = get(s);
+    if (v === undefined || v === '' || v === 'no_sabe') continue;
+    answered++;
+    if (hit(v)) count++;
+  }
+  return { count, answered };
+}
+
+const frequent = (v: string | boolean) => typeof v === 'string' && FREQUENT_VALUES.includes(v);
 
 const isInterested = (s: Survey) =>
   s.commercial.wantsToTry === true || s.commercial.interestLevel === 'alto' || s.commercial.interestLevel === 'medio';
@@ -46,5 +63,12 @@ export function computeStats(surveys: Survey[]): DashboardStats {
     topProblems: [...counts.entries()]
       .map(([value, count]) => ({ value, label: labelOf(PROBLEM_OPTIONS, value), count }))
       .sort((a, b) => b.count - a.count),
+    pain: [
+      { key: 'missed', label: 'Olvidan cobrar adicionales cada semana o más', ...ratio(surveys, (s) => s.operation.missedChargeFrequency, frequent) },
+      { key: 'kitchen', label: 'Errores u olvidos en cocina cada semana o más', ...ratio(surveys, (s) => s.operation.kitchenErrorFrequency, frequent) },
+      { key: 'unidentified', label: 'Pagos sin mesa identificada cada semana o más', ...ratio(surveys, (s) => s.payments.unidentifiedPaymentFrequency, frequent) },
+      { key: 'timing', label: 'Verifican el pago al cierre o no lo verifican', ...ratio(surveys, (s) => s.payments.verificationTiming, (v) => v === 'al_cierre' || v === 'no_verifican') },
+      { key: 'paid', label: 'Ya pagaron antes por un sistema o app', ...ratio(surveys, (s) => s.paidForSolutionBefore, (v) => v === true) },
+    ],
   };
 }

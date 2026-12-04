@@ -8,6 +8,9 @@ import { navigate, paths } from '../hooks/useHashRoute';
 import { deleteSurvey, getSurvey } from '../db/surveyRepository';
 import type { Survey } from '../types/survey';
 import {
+  CURRENT_SOLUTION_OPTIONS,
+  FREQUENCY_OPTIONS,
+  VERIFICATION_TIMING_OPTIONS,
   ADDITIONAL_ORDER_OPTIONS,
   KITCHEN_COMM_OPTIONS,
   TABLE_ID_OPTIONS,
@@ -152,10 +155,12 @@ export function SurveyDetail({ id }: { id: string }) {
           label="Comunicación de pedidos a cocina"
           value={choicesWithNote(labelsOf(KITCHEN_COMM_OPTIONS, s.operation.kitchenCommunicationMethods, ', '), s.operation.kitchenCommunication)}
         />
+        <Row label="Frecuencia de errores en cocina" value={labelOf(FREQUENCY_OPTIONS, s.operation.kitchenErrorFrequency)} />
         <Row
           label="Cuando el cliente agrega platos o bebidas"
           value={choicesWithNote(labelsOf(ADDITIONAL_ORDER_OPTIONS, s.operation.additionalOrderHandling, ', '), s.operation.additionalOrders)}
         />
+        <Row label="Frecuencia de adicionales sin cobrar" value={labelOf(FREQUENCY_OPTIONS, s.operation.missedChargeFrequency)} />
       </Section>
 
       <Section title="B. Problemas y pérdidas">
@@ -173,7 +178,11 @@ export function SurveyDetail({ id }: { id: string }) {
         />
         <Row label="Problema más frecuente" value={s.problemDescription} />
         <Row label="Último error" value={s.lastIncident} />
-        <Row label="Solución actual" value={s.currentSolution} />
+        <Row
+          label="Solución actual"
+          value={choicesWithNote(labelsOf(CURRENT_SOLUTION_OPTIONS, s.currentSolutionMethods, ', '), s.currentSolution)}
+        />
+        <Row label="Pagó antes por un sistema o app" value={yesNoLabel(s.paidForSolutionBefore)} />
       </Section>
 
       <Section title="C. Cobros">
@@ -183,10 +192,12 @@ export function SurveyDetail({ id }: { id: string }) {
           label="Quién verifica los pagos"
           value={choicesWithNote(labelsOf(VERIFIER_OPTIONS, s.payments.verifiedBy, ', '), s.payments.verificationMethod)}
         />
+        <Row label="Cuándo verifican el pago" value={labelOf(VERIFICATION_TIMING_OPTIONS, s.payments.verificationTiming)} />
         <Row
           label="Cómo identifican la mesa del pago"
           value={choicesWithNote(labelsOf(TABLE_ID_OPTIONS, s.payments.tableIdentificationMethods, ', '), s.payments.tableIdentification)}
         />
+        <Row label="Frecuencia de pagos sin mesa identificada" value={labelOf(FREQUENCY_OPTIONS, s.payments.unidentifiedPaymentFrequency)} />
         <Row label="Problemas con capturas falsas" value={yesNoLabel(s.payments.fraudExperience)} />
         {s.payments.fraudExperience && <Row label="Detalle" value={s.payments.fraudDescription} />}
       </Section>

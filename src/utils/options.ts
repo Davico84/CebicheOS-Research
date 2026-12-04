@@ -24,6 +24,7 @@ export const KITCHEN_COMM_OPTIONS: Option[] = [
   { value: 'voz', label: 'Lo dicen de voz' },
   { value: 'whatsapp', label: 'WhatsApp o mensaje' },
   { value: 'pos', label: 'Impresora o pantalla en cocina (POS)' },
+  { value: 'cocina_a_la_vista', label: 'Cocina está a la vista: escucha directo' },
   { value: 'otro', label: 'Otro' },
 ];
 
@@ -34,6 +35,35 @@ export const ADDITIONAL_ORDER_OPTIONS: Option[] = [
   { value: 'memoria', label: 'El mozo lo recuerda de memoria' },
   { value: 'no_registrado', label: 'A veces no queda registrado' },
 ];
+
+/** Escala única de frecuencia para comparar problemas entre sí. */
+export const FREQUENCY_OPTIONS: Option[] = [
+  { value: 'nunca', label: 'Nunca' },
+  { value: 'rara_vez', label: 'Rara vez' },
+  { value: 'semanal', label: 'Cada semana' },
+  { value: 'diario', label: 'Todos los días' },
+  { value: 'no_sabe', label: 'No sabe' },
+];
+
+/** Frecuencias que cuentan como problema recurrente en el dashboard. */
+export const FREQUENT_VALUES = ['semanal', 'diario'];
+
+export const VERIFICATION_TIMING_OPTIONS: Option[] = [
+  { value: 'al_pagar', label: 'Al momento de pagar' },
+  { value: 'al_cierre', label: 'Al cierre del día' },
+  { value: 'no_verifican', label: 'No verifican' },
+];
+
+export const CURRENT_SOLUTION_OPTIONS: Option[] = [
+  { value: 'revisan_comanda', label: 'Revisan la comanda al cobrar' },
+  { value: 'control_en_persona', label: 'El dueño o cajero controla en persona' },
+  { value: 'cuadre_cierre', label: 'Cuadre de caja al cierre' },
+  { value: 'historial_yape_plin', label: 'Revisan el historial de Yape/Plin al cierre' },
+  { value: 'sistema_app', label: 'Usan un sistema o app' },
+  { value: 'nada', label: 'No hacen nada específico' },
+];
+
+export const NOTHING_DONE = 'nada';
 
 export const NOBODY_VERIFIES = 'nadie';
 
